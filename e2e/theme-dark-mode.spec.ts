@@ -587,11 +587,12 @@ test.describe('Theme mode', () => {
       ).toBeLessThanOrEqual(Number(timing.firstPaintAt));
 
       // And the frame that paint produced was the dark canvas, not a light one
-      // repainted afterwards.
+      // repainted afterwards. The value is the Geist skin's `--bg-primary`
+      // (#000000), the same token the stylesheet's dark block declares.
       const canvas = await cold.evaluate(
         () => window.getComputedStyle(document.body).backgroundColor
       );
-      expect(canvas, 'the painted page background in the dark theme').toBe('rgb(24, 20, 31)');
+      expect(canvas, 'the painted page background in the dark theme').toBe('rgb(0, 0, 0)');
     } finally {
       await cold.close();
     }
