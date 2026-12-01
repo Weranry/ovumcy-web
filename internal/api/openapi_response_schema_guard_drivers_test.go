@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -453,6 +454,28 @@ func openAPIResponseSchemaGuardTable() []openAPIResponseSchemaGuardEntry {
 			owner := newSchemaGuardOwner(t)
 			owner.seedDay(t, schemaGuardDay(2))
 			return owner.send(t, http.MethodGet, "/api/v1/stats/overview", nil)
+		}},
+		{operation: "GET /api/v1/stats/today", drive: func(t *testing.T) (int, []byte) {
+			owner := newSchemaGuardOwner(t)
+			owner.seedDay(t, schemaGuardDay(2))
+			return owner.send(t, http.MethodGet, "/api/v1/stats/today", nil)
+		}},
+		{operation: "GET /api/v1/stats/overall", drive: func(t *testing.T) (int, []byte) {
+			owner := newSchemaGuardOwner(t)
+			owner.seedDay(t, schemaGuardDay(2))
+			return owner.send(t, http.MethodGet, "/api/v1/stats/overall", nil)
+		}},
+		{operation: "GET /api/v1/stats/monthly", drive: func(t *testing.T) (int, []byte) {
+			owner := newSchemaGuardOwner(t)
+			owner.seedDay(t, schemaGuardDay(2))
+			return owner.send(t, http.MethodGet, "/api/v1/stats/monthly", nil)
+		}},
+		{operation: "GET /api/v1/stats/monthly/{year}/{month}", drive: func(t *testing.T) (int, []byte) {
+			owner := newSchemaGuardOwner(t)
+			owner.seedDay(t, schemaGuardDay(2))
+			now := time.Now()
+			target := fmt.Sprintf("/api/v1/stats/monthly/%d/%d", now.Year(), int(now.Month()))
+			return owner.send(t, http.MethodGet, target, nil)
 		}},
 		{operation: "GET /api/v1/exports/summary", drive: func(t *testing.T) (int, []byte) {
 			owner := newSchemaGuardOwner(t)

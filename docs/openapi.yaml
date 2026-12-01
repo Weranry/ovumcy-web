@@ -1415,6 +1415,144 @@ components:
           # stays.
       additionalProperties: false
 
+    StatsAggregates:
+      type: object
+      description: >-
+        Totals recounted from every stored day, not from the recent window the
+        overview projection is derived from. All fields are recorded fact.
+      required:
+        - total_logged_days
+        - period_days
+        - cycle_starts
+        - first_logged_date
+        - last_logged_date
+        - logged_days_last_30
+      properties:
+        total_logged_days:
+          type: integer
+          minimum: 0
+        period_days:
+          type: integer
+          minimum: 0
+        cycle_starts:
+          type: integer
+          minimum: 0
+        first_logged_date:
+          type: [string, "null"]
+          format: date
+          description: Earliest stored day; null only when nothing is logged.
+        last_logged_date:
+          type: [string, "null"]
+          format: date
+          description: Latest stored day; null only when nothing is logged.
+        logged_days_last_30:
+          type: integer
+          minimum: 0
+          description: Stored days in the thirty days ending today, today included.
+      additionalProperties: false
+
+    StatsOverall:
+      type: object
+      description: The current overview beside the whole history's totals.
+      required: [overview, aggregates]
+      properties:
+        overview: { $ref: '#/components/schemas/StatsOverview' }
+        aggregates: { $ref: '#/components/schemas/StatsAggregates' }
+      additionalProperties: false
+
+    StatsToday:
+      type: object
+      description: >-
+        Today's slice: the dashboard overview plus today's own stored entry.
+        `entry` is null when nothing is logged for today, never an all-zero
+        record.
+      required: [date, overview, entry]
+      properties:
+        date:
+          type: string
+          format: date
+          description: The owner's calendar day this payload describes.
+        overview: { $ref: '#/components/schemas/StatsOverview' }
+        entry:
+          oneOf:
+            - { $ref: '#/components/schemas/DailyLog' }
+            - { type: 'null' }
+      additionalProperties: false
+
+    StatsMonthSummary:
+      type: object
+      description: >-
+        One calendar month's recorded figures. Months with nothing logged are
+        published with zero counts rather than omitted.
+      required:
+        - year
+        - month
+        - logged_days
+        - period_days
+        - cycle_starts
+        - mood_day_count
+        - average_mood
+        - bbt_readings
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        logged_days:
+          type: integer
+          minimum: 0
+        period_days:
+          type: integer
+          minimum: 0
+        cycle_starts:
+          type: integer
+          minimum: 0
+        mood_day_count:
+          type: integer
+          minimum: 0
+          description: Stored days carrying a mood rating, the denominator of average_mood.
+        average_mood:
+          type: number
+          minimum: 0
+          description: Mean of 1-5 mood ratings; 0 when no day carries one.
+        bbt_readings:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+
+    StatsMonthly:
+      type: object
+      description: One month in detail: its summary beside every stored day, in calendar order.
+      required: [year, month, summary, days]
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        summary: { $ref: '#/components/schemas/StatsMonthSummary' }
+        days:
+          type: array
+          items: { $ref: '#/components/schemas/DailyLog' }
+      additionalProperties: false
+
+    StatsMonthlySeries:
+      type: object
+      description: >-
+        The trailing twelve months' summaries, oldest first, the current month
+        last. Always twelve entries, so a chart's x-axis keeps its width.
+      required: [months]
+      properties:
+        months:
+          type: array
+          minItems: 12
+          maxItems: 12
+          items: { $ref: '#/components/schemas/StatsMonthSummary' }
+      additionalProperties: false
+
     ExportJSONEntry:
       type: object
       description: One day in a JSON export. See [docs/export.md](export.md) for the per-field stability contract.
@@ -3174,6 +3312,88 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StatsOverview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/stats/today:
+    get:
+      tags: [stats]
+      summary: Today's overview and today's own entry (owner only).
+      description: >-
+        "Today" is the calendar day of the request in the owner's zone — the
+        same day the dashboard renders. The payload pairs the overview with
+        the single stored day, null when nothing is logged.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Today's payload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsToday' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/stats/overall:
+    get:
+      tags: [stats]
+      summary: Whole-history totals beside the current overview (owner only).
+      description: >-
+        Recounts every stored day — totals, period days, cycle starts, the
+        first and last recorded dates — and publishes them beside the same
+        overview /stats/overview returns.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Overall payload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsOverall' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/stats/monthly:
+    get:
+      tags: [stats]
+      summary: Trailing twelve months of summaries, oldest first (owner only).
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Monthly series.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsMonthlySeries' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/stats/monthly/{year}/{month}:
+    get:
+      tags: [stats]
+      summary: One month's summary and stored days (owner only).
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1900, maximum: 9999 }
+        - name: month
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 12 }
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Monthly payload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsMonthly' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
