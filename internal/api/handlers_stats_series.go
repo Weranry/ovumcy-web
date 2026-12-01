@@ -136,7 +136,7 @@ func (handler *Handler) GetStatsMonthlySeries(c fiber.Ctx) error {
 	}
 
 	months := make([]StatsMonthSummary, 0, 12)
-	for offset := 0; offset < 12; offset++ {
+	for offset := range 12 {
 		monthStart := start.AddDate(0, offset, 0)
 		year, month := monthStart.Year(), int(monthStart.Month())
 		months = append(months, newStatsMonthSummary(year, month, buckets[year*100+month]))
