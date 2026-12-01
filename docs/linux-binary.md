@@ -22,6 +22,7 @@ Each archive contains the `ovumcy` binary, `LICENSE` and this file. A
 ```sh
 tar -xzf ovumcy-linux-amd64.tar.gz -C /opt/ovumcy
 cd /opt/ovumcy
+sudo mkdir -p /opt/ovumcy/fence
 sudo useradd --system --home /opt/ovumcy --shell /usr/sbin/nologin ovumcy
 sudo chown -R ovumcy:ovumcy /opt/ovumcy
 ```
@@ -34,13 +35,17 @@ sudo -u ovumcy env \
   SECRET_KEY="$(openssl rand -hex 32)" \
   DB_DRIVER=sqlite \
   DB_PATH=/opt/ovumcy/ovumcy.db \
+  CALENDAR_FEED_FENCE_PATH=/opt/ovumcy/fence/calendar-feed \
   PORT=8080 \
   COOKIE_SECURE=true \
   ./ovumcy
 ```
 
-`SECRET_KEY` must be at least 32 random characters and must be backed up
-separately from the database: rotating it disarms every calendar feed link.
+`CALENDAR_FEED_FENCE_PATH` is required: it names a writable file **outside**
+the database backup directory, and the binary refuses to start without it
+(the refusal names the variable). `SECRET_KEY` must be at least 32 random
+characters and must be backed up separately from the database: rotating it
+disarms every calendar feed link.
 See `docs/self-hosted.md` for the complete variable list, PostgreSQL
 (`DB_DRIVER=postgres` plus `DATABASE_URL`), OIDC settings and the proxy rules.
 
