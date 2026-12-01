@@ -83,6 +83,7 @@ var passwordCountsAsSeveralQualifiers = map[string]string{
 	i18n.LangES: "cuentan varias veces",
 	i18n.LangFR: "comptent plusieurs fois",
 	i18n.LangIT: "contano più volte",
+	i18n.LangZH: "按多个字符计算",
 }
 
 // overLimitCyrillicPassphrase is the owner's case throughout this file: 37
