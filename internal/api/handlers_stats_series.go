@@ -66,7 +66,7 @@ func (handler *Handler) GetStatsOverall(c fiber.Ctx) error {
 	}
 	published, suppression, confirmed := services.PublishedOverviewStats(user, logs, stats, today, location)
 
-	allLogs, err := handler.viewerService.FetchLogsForViewer(c.Context(), user, time.Date(1900, time.January, 1, 0, 0, 0, 0, location), today, location)
+	allLogs, err := handler.viewerService.FetchLogsForViewer(c.Context(), user, services.StartOfCalendarDay(1900, time.January, 1, location), today, location)
 	if err != nil {
 		return handler.respondMappedError(c, dayLogsFetchErrorSpec())
 	}
@@ -92,8 +92,8 @@ func (handler *Handler) GetStatsMonthly(c fiber.Ctx) error {
 	}
 
 	location := handler.requestLocation(c)
-	from, nextMonth := monthRange(year, month, location)
-	to := nextMonth.AddDate(0, 0, -1)
+	from := monthStart(year, month, location)
+	to := lastDayOfMonth(year, month, location)
 
 	logs, err := handler.viewerService.FetchLogsForViewer(c.Context(), user, from, to, location)
 	if err != nil {
@@ -122,7 +122,7 @@ func (handler *Handler) GetStatsMonthlySeries(c fiber.Ctx) error {
 	location := handler.requestLocation(c)
 	now := handler.clockNow().In(location)
 	start := monthlySeriesStart(now, location)
-	end := time.Date(now.Year(), now.Month()+1, 0, 0, 0, 0, 0, location)
+	end := lastDayOfMonth(now.Year(), int(now.Month()), location)
 
 	logs, err := handler.viewerService.FetchLogsForViewer(c.Context(), user, start, end, location)
 	if err != nil {

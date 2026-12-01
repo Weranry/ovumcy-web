@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/ovumcy/ovumcy-web/internal/models"
+	"github.com/ovumcy/ovumcy-web/internal/services"
 )
 
 // StatsAggregates is the "总体" half of GET /api/v1/stats/overall: the
@@ -124,18 +125,34 @@ func newStatsMonthSummary(year int, month int, logs []models.DailyLog) StatsMont
 	return summary
 }
 
-// monthRange returns the first instant of year-month and the first instant of
-// the following month, in the owner's zone, so a month's range is half-open
-// and independent of how many days the month has.
-func monthRange(year int, month int, location *time.Location) (time.Time, time.Time) {
-	from := time.Date(year, time.Month(month), 1, 0, 0, 0, 0, location)
-	to := from.AddDate(0, 1, 0)
-	return from, to
+// monthStart is the first instant of year-month in the owner's zone. The
+// month's end comes from lastDayOfMonth, so the range never relies on adding
+// a month to a location anchor.
+func monthStart(year int, month int, location *time.Location) time.Time {
+	return services.StartOfCalendarDay(year, time.Month(month), 1, location)
+}
+
+// lastDayOfMonth is the last calendar day of year-month in the owner's zone.
+// The subtraction runs on a UTC anchor, so a zone whose local midnight is
+// skipped cannot walk the value back into the previous month; only the final
+// day is then rebuilt through the sanctioned construction point.
+func lastDayOfMonth(year int, month int, location *time.Location) time.Time {
+	firstOfNextUTC := time.Date(year, time.Month(month)+1, 1, 0, 0, 0, 0, time.UTC)
+	lastUTC := firstOfNextUTC.AddDate(0, 0, -1)
+	return services.StartOfCalendarDay(lastUTC.Year(), lastUTC.Month(), lastUTC.Day(), location)
 }
 
 // monthlySeriesStart is the first day of the window the trailing-year series
-// covers: the first of the month eleven months before today.
+// covers: the first of the month eleven months before today. The month
+// arithmetic runs on components, then the day is built in the owner's zone by
+// the one sanctioned construction point, so a skipped local midnight cannot
+// move the window into the previous month.
 func monthlySeriesStart(today time.Time, location *time.Location) time.Time {
-	firstOfMonth := time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, location)
-	return firstOfMonth.AddDate(0, -11, 0)
+	year, month := today.Year(), int(today.Month())
+	month -= 11
+	if month <= 0 {
+		month += 12
+		year--
+	}
+	return services.StartOfCalendarDay(year, time.Month(month), 1, location)
 }
