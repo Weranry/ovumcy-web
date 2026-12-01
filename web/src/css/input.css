@@ -6172,12 +6172,6 @@ textarea:focus-visible {
   max-width: 76rem;
 }
 
-@media print {
-  .mobile-tabbar {
-    display: none;
-  }
-}
-
 @media (forced-colors: active) {
   .dashboard-cycle-ribbon,
   .dashboard-cycle-ring,
