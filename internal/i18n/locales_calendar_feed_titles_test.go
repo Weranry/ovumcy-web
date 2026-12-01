@@ -13,8 +13,17 @@ import (
 func TestCalendarFeedTitlesCarryTheEstimateQualifierInEveryLocale(t *testing.T) {
 	for language, messages := range shippedCatalogues(t) {
 		icon := messages["calendar.ovulation_icon"]
-		open := strings.LastIndex(icon, "(")
-		if open < 0 || !strings.HasSuffix(icon, ")") {
+		// CJK locales parenthesise with the fullwidth forms; accept either
+		// opening bracket and compare against the whole suffix that follows it.
+		open := strings.LastIndex(icon, "（")
+		if i := strings.LastIndex(icon, "("); i > open {
+			open = i
+		}
+		if open < 0 {
+			t.Fatalf("%s: calendar.ovulation_icon %q has no parenthesised qualifier to compare against", language, icon)
+		}
+		closes := strings.HasSuffix(icon, ")") || strings.HasSuffix(icon, "）")
+		if !closes {
 			t.Fatalf("%s: calendar.ovulation_icon %q has no parenthesised qualifier to compare against", language, icon)
 		}
 		qualifier := icon[open:]

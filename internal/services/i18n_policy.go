@@ -337,6 +337,10 @@ func LocalizedSymptomFrequencySummary(language string, count int, days int) stri
 		return fmt.Sprintf("%d %s (en %d %s)", count, countWord, days, dayWord)
 	}
 
+	if lang == "zh" {
+		// Chinese has no plural inflection: one wording serves every count.
+		return fmt.Sprintf("%d 次（共 %d 天）", count, days)
+	}
 	if lang == "it" {
 		countWord := "volte"
 		if count == 1 {

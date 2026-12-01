@@ -61,7 +61,7 @@ func TestPrivacyRouteRendersEverySectionInEveryShippedLocale(t *testing.T) {
 		t.Fatalf("i18n.NewManager: %v", err)
 	}
 	languages := manager.SupportedLanguages()
-	if want := []string{"de", "en", "es", "fr", "it", "ru"}; !slices.Equal(languages, want) {
+	if want := []string{"de", "en", "es", "fr", "it", "ru", "zh"}; !slices.Equal(languages, want) {
 		t.Fatalf("expected the shipped locales %v, got %v", want, languages)
 	}
 

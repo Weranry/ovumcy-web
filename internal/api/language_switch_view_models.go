@@ -21,6 +21,7 @@ var languageEndonyms = map[string]string{
 	"fr": "Français",
 	"it": "Italiano",
 	"ru": "Русский",
+	"zh": "简体中文",
 }
 
 func buildLanguageSwitchOptions(messages map[string]string, currentLanguage string, supported []string) []languageSwitchOption {
