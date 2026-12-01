@@ -257,7 +257,7 @@ Ovumcy trades single-device simplicity for self-hosted control, operator-managed
 - Restore from a JSON export in Settings — it only adds days you don't already have; nothing is overwritten or deleted.
 - Optional OIDC sign-in in hybrid or SSO-only mode, with guarded owner auto-provision and provider logout.
 - Optional TOTP two-factor authentication for owner sign-in, working with any RFC 6238 authenticator app (Google Authenticator, 1Password, Aegis, and the like).
-- Speaks English, Russian, Spanish, French, German, and Italian.
+- Speaks English, Russian, Spanish, French, German, Italian, and Chinese (Simplified).
 - Runs self-hosted, either via Docker or as a single Go binary.
 
 ## How Predictions Work
@@ -305,8 +305,9 @@ Full setup steps, exact environment variables, and the CLI reference are in [doc
 | French | `fr` |
 | German | `de` |
 | Italian | `it` |
+| Chinese (Simplified) | `zh` |
 
-All six are full first-party UI localizations. Operators set the instance default with `DEFAULT_LANGUAGE` (any code above); users switch language from the UI without changing deployment defaults.
+All seven are full first-party UI localizations. Operators set the instance default with `DEFAULT_LANGUAGE` (any code above); users switch language from the UI without changing deployment defaults.
 
 ## Privacy and Security
 
@@ -405,6 +406,7 @@ Beyond the essentials:
 - **Rate limits** (`RATE_LIMIT_*`): each limiter has a ceiling it cannot be widened past, let alone switched off; an out-of-range value is logged at boot and the default is used. Policy and ranges: [SECURITY.md › Rate Limits](SECURITY.md#rate-limits).
 - **OIDC / SSO** (`OIDC_*`): optional, `hybrid` or `oidc_only` login modes, requires HTTPS plus `COOKIE_SECURE=true`. A verified email claim matching an existing local account does **not** link automatically; linking needs a password-confirmed step-up or the operator CLI. Setup, the account-linking contract, and the provider compatibility matrix (Keycloak, authentik, Authelia, Pocket ID, Dex, ZITADEL): [docs/oidc.md](docs/oidc.md).
 - **Deployment, reverse proxies, backups, restores, upgrades, Postgres:** [docs/self-hosted.md](docs/self-hosted.md).
+- **No-Docker Linux binary (systemd, bare metal, VPS):** [docs/linux-binary.md](docs/linux-binary.md).
 
 <a id="tech-stack" name="tech-stack"></a>
 ## Architecture
